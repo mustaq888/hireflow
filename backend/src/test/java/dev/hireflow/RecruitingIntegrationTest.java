@@ -76,6 +76,26 @@ class RecruitingIntegrationTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].next_stage").value("SCREENING"));
         http.perform(get("/api/metrics").header("Authorization", AUTHORIZATION))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].total").value(1));
+        http.perform(post("/api/candidates").header("Authorization", AUTHORIZATION)
+                .contentType("application/json").content("{\"name\":\"Second Candidate\",\"email\":\"second@example.com\"}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.id").value(2));
+        http.perform(patch("/api/jobs/1/state").header("Authorization", AUTHORIZATION)
+                .contentType("application/json").content("{\"expectedState\":\"OPEN\",\"state\":\"CLOSED\"}"))
+                .andExpect(status().isNoContent());
+        http.perform(patch("/api/jobs/1/state").header("Authorization", AUTHORIZATION)
+                .contentType("application/json").content("{\"expectedState\":\"OPEN\",\"state\":\"CLOSED\"}"))
+                .andExpect(status().isConflict());
+        http.perform(post("/api/applications").header("Authorization", AUTHORIZATION)
+                .contentType("application/json").content("{\"jobId\":1,\"candidateId\":2}"))
+                .andExpect(status().isUnprocessableEntity());
+        http.perform(get("/api/jobs").header("Authorization", AUTHORIZATION))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].state").value("CLOSED"));
+        http.perform(patch("/api/jobs/1/state").header("Authorization", AUTHORIZATION)
+                .contentType("application/json").content("{\"expectedState\":\"CLOSED\",\"state\":\"OPEN\"}"))
+                .andExpect(status().isNoContent());
+        http.perform(post("/api/applications").header("Authorization", AUTHORIZATION)
+                .contentType("application/json").content("{\"jobId\":1,\"candidateId\":2}"))
+                .andExpect(status().isCreated());
         try (var freshConnection = DriverManager.getConnection(postgres.getJdbcUrl("postgres", "postgres"), "postgres", "");
              var statement = freshConnection.prepareStatement("SELECT stage, version FROM applications WHERE id=1");
              var data = statement.executeQuery()) {

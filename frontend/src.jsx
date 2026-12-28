@@ -81,6 +81,18 @@ function App() {
     finally { setBusy(false); }
   }
 
+  async function changeJobState(job) {
+    setBusy(true); setError('');
+    try {
+      await request('/jobs/'+job.id+'/state', {
+        method:'PATCH',
+        body:JSON.stringify({expectedState:job.state,state:job.state==='OPEN' ? 'CLOSED' : 'OPEN'})
+      });
+      setRevision(n=>n+1);
+    } catch (e) { setError(e.message); }
+    finally { setBusy(false); }
+  }
+
   async function showHistory(row) {
     setSelected(row); setHistory([]); setError('');
     try { setHistory(await request('/applications/'+row.id+'/history')); }
@@ -133,6 +145,11 @@ function App() {
         <h2>{route==='pipeline' ? row.full_name : row.title || row.full_name}</h2>
         <p>#{row.id} · {row.state || row.email || stageLabel[row.stage]}</p>
         {row.description && <p>{row.description}</p>}{route==='pipeline' && <p>{row.title}</p>}</div>
+        {route==='jobs' && ['OPEN','CLOSED'].includes(row.state) && <div className="actions">
+          <button disabled={busy} onClick={()=>changeJobState(row)} aria-label={(row.state==='OPEN' ? 'Close ' : 'Reopen ') + row.title}>
+            {row.state==='OPEN' ? 'Close job' : 'Reopen job'}
+          </button>
+        </div>}
         {route==='pipeline' && <div className="actions"><button onClick={()=>showHistory(row)}>History</button>
           {stages[row.stage].map(stage=><button disabled={busy} key={stage} onClick={()=>move(row,stage)}>{stageLabel[stage]}</button>)}</div>}
       </article>)}

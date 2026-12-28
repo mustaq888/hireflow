@@ -4,7 +4,7 @@ HireFlow is a recruitment workspace for managing open roles, candidates, and app
 
 ## Current checkpoint
 
-React routes provide an overview, job list, candidate list and pipeline. The Java API persists records in PostgreSQL with Flyway migrations. A stage change checks the record version and writes an audit entry in the same transaction. Registration, multi-user administration, expanded job editing, a hosted demo and browser QA are pending.
+React routes provide an overview, job list, candidate list and pipeline. The Java API persists records in PostgreSQL with Flyway migrations. Recruiters can close or reopen a job without removing existing applications, and closed jobs reject new applications. A stage change checks the record version and writes an audit entry in the same transaction. Registration, multi-user administration, expanded job editing, a hosted demo and browser QA are pending.
 
 ```mermaid
 flowchart LR

@@ -15,6 +15,8 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api")
 class RecruitingController {
     record Job(@NotBlank @Size(max=160) String title, @NotBlank @Size(max=8000) String description) {}
+    enum JobState { OPEN, CLOSED }
+    record JobStateChange(@NotNull JobState expectedState, @NotNull JobState state) {}
     record Candidate(@NotBlank @Size(max=160) String name, @NotBlank @Email @Size(max=254) String email) {}
     record Application(@Positive long jobId, @Positive long candidateId) {}
     record Move(@NotNull @PositiveOrZero Long version, @NotBlank @Size(max=16) String stage) {}
@@ -40,6 +42,17 @@ class RecruitingController {
     @PostMapping("/jobs") @ResponseStatus(HttpStatus.CREATED)
     Map<String, Long> addJob(@Valid @RequestBody Job job) {
         return Map.of("id", repository.addJob(job.title().strip(), job.description().strip()));
+    }
+
+    @PatchMapping("/jobs/{id}/state") @ResponseStatus(HttpStatus.NO_CONTENT)
+    void changeJobState(@PathVariable @Positive long id, @Valid @RequestBody JobStateChange change) {
+        if (change.expectedState() == change.state()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a different job status");
+        }
+        if (!repository.changeJobState(id, change.expectedState().name(), change.state().name())) {
+            if (!repository.hasJob(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Job not found");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Job status changed. Reload and try again.");
+        }
     }
 
     @GetMapping("/candidates") List<Map<String, Object>> candidates(

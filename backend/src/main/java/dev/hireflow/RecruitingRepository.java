@@ -28,6 +28,18 @@ class RecruitingRepository {
                 """).param("title", title).param("description", description).query(Long.class).single();
     }
 
+    boolean changeJobState(long jobId, String expected, String target) {
+        return jdbc.sql("""
+                UPDATE jobs SET state=:target
+                WHERE organization_id=1 AND id=:id AND state=:expected
+                """).param("target", target).param("id", jobId).param("expected", expected).update() == 1;
+    }
+
+    boolean hasJob(long jobId) {
+        return jdbc.sql("SELECT EXISTS(SELECT 1 FROM jobs WHERE organization_id=1 AND id=:id)")
+                .param("id", jobId).query(Boolean.class).single();
+    }
+
     List<Map<String, Object>> candidates(int page, String filter) {
         return jdbc.sql("""
                 SELECT id, full_name, email FROM candidates
@@ -53,9 +65,13 @@ class RecruitingRepository {
 
     Optional<Long> addApplication(long job, long candidate) {
         return jdbc.sql("""
+                WITH open_job AS MATERIALIZED (
+                    SELECT id FROM jobs WHERE organization_id=1 AND id=:job AND state='OPEN'
+                    FOR SHARE
+                )
                 INSERT INTO applications(organization_id,job_id,candidate_id)
-                SELECT 1,j.id,c.id FROM jobs j CROSS JOIN candidates c
-                WHERE j.organization_id=1 AND j.id=:job AND j.state='OPEN' AND c.organization_id=1 AND c.id=:candidate
+                SELECT 1,j.id,c.id FROM open_job j CROSS JOIN candidates c
+                WHERE c.organization_id=1 AND c.id=:candidate
                 RETURNING id
                 """).param("job", job).param("candidate", candidate).query(Long.class).optional();
     }
