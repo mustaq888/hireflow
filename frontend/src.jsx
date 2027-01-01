@@ -19,7 +19,8 @@ function App() {
   const [revision,setRevision] = useState(0);
   const [page,setPage] = useState(0);
   const [filter,setFilter] = useState('');
-  const [rows,setRows] = useState([]);
+  const [result,setResult] = useState(null);
+  const rows = result?.route === route ? result.rows : [];
   const [history,setHistory] = useState([]);
   const [selected,setSelected] = useState(null);
 
@@ -49,9 +50,9 @@ function App() {
     const query = new URLSearchParams({page, [route === 'pipeline' ? 'stage' : 'q']: filter});
     const path = route === 'overview' ? '/metrics' : route === 'pipeline' ? '/applications?' + query : '/' + route + '?' + query;
     if (!routes.some(([key]) => key === route)) return;
-    setBusy(true); setRows([]); setError('');
+    setBusy(true); setResult(null); setError('');
     request(path, {signal: controller.signal}).then(data => {
-      if (!controller.signal.aborted) setRows(data);
+      if (!controller.signal.aborted) setResult({route, rows:data});
     }).catch(e => {
       if (!controller.signal.aborted) setError(e.message);
     }).finally(() => { if (!controller.signal.aborted) setBusy(false); });
@@ -118,7 +119,7 @@ function App() {
   const heading = routes.find(([key]) => key === route)?.[1];
   return <div className="workspace"><aside><div className="brand">HireFlow</div>
       <nav aria-label="Workspace">{routes.map(([key,label]) => <a key={key} aria-current={key === route ? 'page' : undefined} href={'#/'+key}>{label}</a>)}</nav>
-      <button className="sign-out" onClick={() => {setAuthorization('');setHistory([]);setRows([]);setError('');}}>Sign out</button>
+      <button className="sign-out" onClick={() => {setAuthorization('');setHistory([]);setResult(null);setError('');}}>Sign out</button>
     </aside><main><header><p className="context">Recruiting workspace</p><h1>{heading || 'Page not found'}</h1></header>
     {error && <p role="alert" className="error">{error}</p>}
     {busy && <p role="status">Loading workspace data…</p>}
