@@ -2,9 +2,13 @@
 
 HireFlow is a recruitment workspace for managing open roles, candidates, and application stages. This is an in-development portfolio project built with AI assistance. Use synthetic candidate information.
 
+## Live demo
+
+Open the [HireFlow workspace](https://hireflow-lilac-three.vercel.app/) and sign in with the workspace password. The deployment owner can copy the value of `HIRING_PASSWORD` from the [Render Environment page](https://dashboard.render.com/web/srv-dcrt7hss728c73dukbbg/env). If you are reviewing the demo, ask the repository owner for access. Use synthetic candidate data.
+
 ## Current checkpoint
 
-React routes provide an overview, job list, candidate list and pipeline. The Java API persists records in PostgreSQL with Flyway migrations. Recruiters can close or reopen a job without removing existing applications, and closed jobs reject new applications. A stage change checks the record version and writes an audit entry in the same transaction. Registration, multi-user administration, expanded job editing, a hosted demo and browser QA are pending.
+React routes provide an overview, job list, candidate list and pipeline. The Java API persists records in PostgreSQL with Flyway migrations. Recruiters can close or reopen a job without removing existing applications, and closed jobs reject new applications. A stage change checks the record version and writes an audit entry in the same transaction. The hosted demo has been verified for recruiter sign-in, job and candidate creation, application stage changes, and audit history. Registration, multi-user administration, and expanded job editing are pending.
 
 ```mermaid
 flowchart LR
