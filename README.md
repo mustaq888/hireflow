@@ -4,7 +4,10 @@ HireFlow is a recruitment workspace for managing open roles, candidates, and app
 
 ## Live demo
 
-Open the [HireFlow workspace](https://hireflow-lilac-three.vercel.app/) and sign in with the workspace password. The deployment owner can copy the value of `HIRING_PASSWORD` from the [Render Environment page](https://dashboard.render.com/web/srv-dcrt7hss728c73dukbbg/env). If you are reviewing the demo, ask the repository owner for access. Use synthetic candidate data.
+[Explore the public demo](https://hireflow-lilac-three.vercel.app/?demo=1). Review the dashboard, browse sample jobs and candidates, and open an application's stage history. The demo uses fictional records and requires no password.
+
+For hands-on recruiting, open the [workspace sign-in](https://hireflow-lilac-three.vercel.app/). The deployment owner can retrieve the value of `HIRING_PASSWORD` from the [Render Environment page](https://dashboard.render.com/web/srv-dcrt7hss728c73dukbbg/env).
+
 
 ## Current checkpoint
 
